@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile — Frosty Sips</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink:   #ff6b9d;
+            --purple: #c44dff;
+            --yellow: #ffd93d;
+            --cyan:   #4ecdc4;
+            --orange: #ff6348;
+            --dark:   #1a1a2e;
+            --card:   #fff;
+            --muted:  #888;
+            --bg:     #fff8ff;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Nunito',sans-serif; background:var(--bg); color:#333; }
+
+        /* NAV */
+        nav {
+            background:rgba(255,255,255,0.95); backdrop-filter:blur(16px);
+            box-shadow:0 2px 20px rgba(255,107,157,0.15);
+            padding:0 5%; height:68px;
+            display:flex; align-items:center; justify-content:space-between;
+            position:sticky; top:0; z-index:100;
+        }
+        .nav-logo { font-family:'Pacifico',cursive; font-size:1.5rem;
+            background:linear-gradient(135deg,var(--pink),var(--purple));
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .nav-back { display:flex; align-items:center; gap:0.5rem; color:var(--muted);
+            text-decoration:none; font-weight:700; font-size:0.88rem; transition:color 0.3s; }
+        .nav-back:hover { color:var(--pink); }
+
+        /* LAYOUT */
+        .profile-wrap { max-width:1000px; margin:0 auto; padding:2.5rem 5%; }
+
+        /* PROFILE HEADER */
+        .profile-header {
+            background:#fff; border-radius:24px;
+            box-shadow:0 4px 24px rgba(255,107,157,0.1);
+            padding:2.5rem; margin-bottom:1.5rem;
+            display:flex; align-items:center; gap:2rem;
+            position:relative; overflow:hidden;
+        }
+        .profile-header::before {
+            content:''; position:absolute; top:0; left:0; right:0; height:90px;
+            background:linear-gradient(135deg,var(--pink),var(--purple));
+        }
+        .avatar-wrap { position:relative; z-index:2; margin-top:30px; flex-shrink:0; }
+        .avatar {
+            width:110px; height:110px; border-radius:50%;
+            border:4px solid #fff; box-shadow:0 4px 20px rgba(0,0,0,0.15);
+            background:linear-gradient(135deg,var(--pink),var(--purple));
+            display:flex; align-items:center; justify-content:center;
+            font-size:3rem; overflow:hidden; cursor:pointer; position:relative;
+        }
+        .avatar img { width:100%; height:100%; object-fit:cover; display:none; }
+        .avatar-overlay {
+            position:absolute; inset:0; background:rgba(0,0,0,0.4);
+            display:flex; align-items:center; justify-content:center;
+            opacity:0; transition:opacity 0.3s; border-radius:50%;
+            font-size:1.3rem;
+        }
+        .avatar:hover .avatar-overlay { opacity:1; }
+        #photoInput { display:none; }
+        .avatar-badge {
+            position:absolute; bottom:4px; right:4px;
+            width:28px; height:28px; background:var(--lime,#c8f04a);
+            border-radius:50%; border:2px solid #fff;
+            display:flex; align-items:center; justify-content:center; font-size:0.7rem;
+        }
+        .profile-meta { position:relative; z-index:2; margin-top:50px; }
+        .profile-name { font-family:'Pacifico',cursive; font-size:1.6rem; color:var(--dark); }
+        .profile-email { font-size:0.88rem; color:var(--muted); margin-top:0.2rem; }
+        .profile-since { font-size:0.78rem; color:var(--muted); margin-top:0.3rem; }
+        .profile-badge {
+            display:inline-block; background:rgba(200,240,74,0.15);
+            border:1px solid rgba(100,200,50,0.3);
+            color:#4a9020; font-size:0.7rem; font-weight:800;
+            padding:0.2rem 0.7rem; border-radius:50px; margin-top:0.5rem;
+            letter-spacing:0.05em;
+        }
+
+        /* TABS */
+        .tabs {
+            display:flex; gap:0.5rem; margin-bottom:1.5rem;
+            background:#fff; padding:0.5rem; border-radius:16px;
+            box-shadow:0 2px 12px rgba(0,0,0,0.06);
+        }
+        .tab-btn {
+            flex:1; padding:0.75rem; border:none; border-radius:12px;
+            font-family:'Nunito',sans-serif; font-weight:800; font-size:0.85rem;
+            cursor:pointer; transition:all 0.3s; color:var(--muted); background:none;
+        }
+        .tab-btn.active {
+            background:linear-gradient(135deg,var(--pink),var(--purple));
+            color:#fff; box-shadow:0 4px 16px rgba(255,107,157,0.3);
+        }
+
+        /* TAB CONTENT */
+        .tab-content { display:none; }
+        .tab-content.active { display:block; }
+
+        /* SECTION CARD */
+        .section-card {
+            background:#fff; border-radius:20px;
+            box-shadow:0 4px 20px rgba(0,0,0,0.06);
+            padding:2rem; margin-bottom:1.5rem;
+        }
+        .section-card-title {
+            font-size:1rem; font-weight:900; color:var(--dark);
+            margin-bottom:1.5rem; display:flex; align-items:center; gap:0.5rem;
+        }
+
+        /* FORM */
+        .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; }
+        .form-group { margin-bottom:0; }
+        .form-group.full { grid-column:span 2; }
+        .form-group label { display:block; font-weight:800; font-size:0.82rem; color:var(--dark); margin-bottom:0.4rem; }
+        .form-group input {
+            width:100%; padding:0.85rem 1rem;
+            border:2px solid #f0f0f0; border-radius:12px;
+            font-family:'Nunito',sans-serif; font-size:0.9rem;
+            transition:all 0.3s; outline:none; color:#333;
+        }
+        .form-group input:focus { border-color:var(--pink); background:#fff8ff; }
+        .form-group input:disabled { background:#f8f8f8; color:var(--muted); cursor:not-allowed; }
+        .save-btn {
+            margin-top:1.5rem; padding:0.9rem 2.5rem;
+            background:linear-gradient(135deg,var(--pink),var(--purple));
+            color:#fff; border:none; border-radius:50px;
+            font-weight:900; font-size:0.9rem; cursor:pointer;
+            font-family:'Nunito',sans-serif; transition:all 0.3s;
+            box-shadow:0 4px 16px rgba(255,107,157,0.3);
+        }
+        .save-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(255,107,157,0.4); }
+
+        /* PASSWORD */
+        .pwd-strength { height:4px; background:#f0f0f0; border-radius:2px; margin-top:0.4rem; overflow:hidden; }
+        .pwd-bar { height:100%; border-radius:2px; transition:width 0.4s, background 0.4s; width:0; }
+
+        /* ORDERS */
+        .order-card {
+            border:1.5px solid #f0f0f0; border-radius:16px;
+            padding:1.2rem 1.5rem; margin-bottom:1rem;
+            transition:all 0.3s; cursor:pointer;
+        }
+        .order-card:hover { border-color:var(--pink); box-shadow:0 4px 16px rgba(255,107,157,0.1); }
+        .order-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:0.8rem; }
+        .order-id { font-weight:900; color:var(--purple); font-size:0.9rem; }
+        .order-date { font-size:0.75rem; color:var(--muted); }
+        .order-items-list { font-size:0.82rem; color:var(--muted); margin-bottom:0.8rem; line-height:1.5; }
+        .order-bottom { display:flex; align-items:center; justify-content:space-between; }
+        .order-total { font-weight:900; color:var(--pink); font-size:1.1rem; }
+        .order-status-badge {
+            padding:0.25rem 0.8rem; border-radius:50px;
+            font-size:0.72rem; font-weight:800; text-transform:uppercase;
+        }
+        .status-confirmed { background:#d1f7ea; color:#0a6640; }
+        .status-pending   { background:#fff3cd; color:#856404; }
+        .status-preparing { background:#cce5ff; color:#004085; }
+        .status-delivered { background:#d4edda; color:#155724; }
+        .status-cancelled { background:#f8d7da; color:#721c24; }
+        .delivery-type {
+            font-size:0.72rem; color:var(--muted); font-weight:700;
+            display:flex; align-items:center; gap:0.3rem;
+        }
+
+        /* PAYMENT HISTORY */
+        .payment-row {
+            display:flex; align-items:center; gap:1rem;
+            padding:1rem 0; border-bottom:1px solid #f5f5f5;
+        }
+        .payment-row:last-child { border-bottom:none; }
+        .pay-icon {
+            width:44px; height:44px; border-radius:12px; flex-shrink:0;
+            display:flex; align-items:center; justify-content:center; font-size:1.2rem;
+        }
+        .pay-success { background:rgba(46,204,113,0.12); border:1px solid rgba(46,204,113,0.2); }
+        .pay-fail    { background:rgba(255,99,71,0.12); border:1px solid rgba(255,99,71,0.2); }
+        .pay-info { flex:1; }
+        .pay-order { font-weight:800; font-size:0.88rem; color:var(--dark); }
+        .pay-date  { font-size:0.75rem; color:var(--muted); }
+        .pay-method { font-size:0.75rem; color:var(--purple); font-weight:700; }
+        .pay-amount { font-weight:900; color:var(--dark); font-size:1rem; }
+        .pay-status { font-size:0.72rem; font-weight:800; padding:0.2rem 0.6rem; border-radius:50px; }
+        .ps-paid { background:#d1f7ea; color:#0a6640; }
+        .ps-fail { background:#f8d7da; color:#721c24; }
+
+        /* EMPTY STATE */
+        .empty-state { text-align:center; padding:3rem; color:var(--muted); }
+        .empty-icon  { font-size:3.5rem; margin-bottom:0.75rem; display:block; }
+
+        /* TOAST */
+        .toast {
+            position:fixed; bottom:2rem; left:50%; transform:translateX(-50%) translateY(100px);
+            background:var(--dark); color:#fff; padding:0.8rem 1.8rem;
+            border-radius:50px; font-weight:700; font-size:0.9rem; z-index:999;
+            transition:transform 0.4s; white-space:nowrap;
+        }
+        .toast.show { transform:translateX(-50%) translateY(0); }
+        .toast.success { background:linear-gradient(135deg,var(--cyan),#27ae60); }
+        .toast.error   { background:linear-gradient(135deg,var(--orange),#c0392b); }
+
+        /* LOGOUT BTN */
+        .logout-card {
+            background:#fff; border-radius:20px;
+            box-shadow:0 4px 20px rgba(0,0,0,0.06);
+            padding:1.5rem 2rem; display:flex; align-items:center;
+            justify-content:space-between;
+        }
+        .logout-info { font-size:0.88rem; color:var(--muted); }
+        .logout-btn {
+            background:#fff0f0; color:var(--orange); border:1.5px solid rgba(255,99,71,0.2);
+            padding:0.6rem 1.5rem; border-radius:50px; font-weight:800;
+            font-size:0.85rem; cursor:pointer; font-family:'Nunito',sans-serif; transition:all 0.3s;
+        }
+        .logout-btn:hover { background:var(--orange); color:#fff; }
+
+        @media(max-width:600px) {
+            .form-grid { grid-template-columns:1fr; }
+            .form-group.full { grid-column:span 1; }
+            .profile-header { flex-direction:column; text-align:center; }
+            .profile-meta { margin-top:0; }
+            .tabs { flex-wrap:wrap; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- NAV -->
+<nav>
+    <div class="nav-logo">Frosty Sips</div>
+    <a href="index.html" class="nav-back">← Back to Shop</a>
+</nav>
+
+<div class="profile-wrap">
+
+    <!-- PROFILE HEADER -->
+    <div class="profile-header">
+        <div class="avatar-wrap">
+            <div class="avatar" onclick="document.getElementById('photoInput').click()">
+                <span id="avatarEmoji">🙂</span>
+                <img id="avatarImg" alt="Profile Photo">
+                <div class="avatar-overlay">📷</div>
+            </div>
+            <input type="file" id="photoInput" accept="image/*" onchange="handlePhoto(this)">
+            <div class="avatar-badge">✏️</div>
+        </div>
+        <div class="profile-meta">
+            <div class="profile-name" id="displayName">Loading...</div>
+            <div class="profile-email" id="displayEmail"></div>
+            <div class="profile-since" id="displaySince"></div>
+            <div class="profile-badge">⭐ Frosty Member</div>
+        </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('details')">👤 Profile</button>
+        <button class="tab-btn" onclick="switchTab('orders')">📦 Orders</button>
+        <button class="tab-btn" onclick="switchTab('payments')">💳 Payments</button>
+        <button class="tab-btn" onclick="switchTab('password')">🔒 Password</button>
+    </div>
+
+    <!-- TAB: PROFILE DETAILS -->
+    <div class="tab-content active" id="tab-details">
+        <div class="section-card">
+            <div class="section-card-title" style="justify-content:space-between;display:flex;align-items:center;">
+                <span>👤 Personal Information</span>
+                <button class="save-btn" id="editToggleBtn" onclick="toggleEdit()" style="margin-top:0;padding:0.5rem 1.2rem;font-size:0.82rem;">✏️ Edit</button>
+            </div>
+
+            <!-- VIEW MODE -->
+            <div id="viewMode">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;">
+                    <div style="background:#fff8ff;border-radius:12px;padding:1rem;">
+                        <div style="font-size:0.7rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.3rem;">Full Name</div>
+                        <div style="font-weight:800;font-size:0.95rem;" id="viewName">—</div>
+                    </div>
+                    <div style="background:#fff8ff;border-radius:12px;padding:1rem;">
+                        <div style="font-size:0.7rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.3rem;">Phone</div>
+                        <div style="font-weight:800;font-size:0.95rem;" id="viewPhone">—</div>
+                    </div>
+                    <div style="background:#fff8ff;border-radius:12px;padding:1rem;grid-column:span 2;">
+                        <div style="font-size:0.7rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.3rem;">Email</div>
+                        <div style="font-weight:800;font-size:0.95rem;" id="viewEmail">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EDIT MODE (hidden by default) -->
+            <div id="editMode" style="display:none;">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="editName" placeholder="Your name">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="editPhone" placeholder="+91 98765 43210">
+                    </div>
+                    <div class="form-group full">
+                        <label>Email Address</label>
+                        <input type="email" id="editEmail" placeholder="your@email.com">
+                    </div>
+                </div>
+                <div style="display:flex;gap:1rem;margin-top:1.2rem;">
+                    <button class="save-btn" onclick="saveProfile()" style="flex:1;">Save Changes ✅</button>
+                    <button onclick="toggleEdit()" style="flex:1;padding:0.9rem;border:2px solid #f0f0f0;border-radius:50px;background:#fff;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;color:var(--muted);">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB: ORDERS -->
+    <div class="tab-content" id="tab-orders">
+        <div class="section-card">
+            <div class="section-card-title">📦 Order History</div>
+            <div id="ordersList">
+                <div class="empty-state"><div class="spinner"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB: PAYMENTS -->
+    <div class="tab-content" id="tab-payments">
+        <div class="section-card">
+            <div class="section-card-title">💳 Payment History</div>
+            <div id="paymentsList">
+                <div class="empty-state"><div class="spinner"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB: PASSWORD -->
+    <div class="tab-content" id="tab-password">
+        <div class="section-card">
+            <div class="section-card-title">🔒 Change Password</div>
+            <div style="max-width:420px;">
+                <div class="form-group" style="margin-bottom:1.2rem;">
+                    <label>Current Password</label>
+                    <input type="password" id="oldPwd" placeholder="••••••••">
+                </div>
+                <div class="form-group" style="margin-bottom:1.2rem;">
+                    <label>New Password</label>
+                    <input type="password" id="newPwd" placeholder="Min 6 characters" oninput="checkStrength(this.value)">
+                    <div class="pwd-strength"><div class="pwd-bar" id="pwdBar"></div></div>
+                    <div style="font-size:0.72rem; color:var(--muted); margin-top:0.3rem;" id="pwdHint"></div>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>Confirm New Password</label>
+                    <input type="password" id="confirmPwd" placeholder="Repeat new password">
+                </div>
+                <button class="save-btn" onclick="changePassword()">Update Password 🔐</button>
+            </div>
+        </div>
+
+        <!-- Logout -->
+        <div class="logout-card">
+            <div>
+                <div style="font-weight:800; color:var(--dark); margin-bottom:0.2rem;">Sign Out</div>
+                <div class="logout-info">You'll need to login again to order</div>
+            </div>
+            <button class="logout-btn" onclick="doLogout()">🚪 Logout</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+let userData = {};
+
+window.onload = async () => {
+    await loadProfile();
+    loadOrders();
+    loadPayments();
+};
+
+// ── TOGGLE EDIT MODE ──
+function toggleEdit() {
+    const viewMode = document.getElementById('viewMode');
+    const editMode = document.getElementById('editMode');
+    const btn      = document.getElementById('editToggleBtn');
+    const isEditing = editMode.style.display !== 'none';
+    if (isEditing) {
+        // Cancel — back to view
+        viewMode.style.display = 'block';
+        editMode.style.display = 'none';
+        btn.textContent = '✏️ Edit';
+        // Reset edit fields to current data
+        document.getElementById('editName').value  = userData.name || '';
+        document.getElementById('editPhone').value = userData.phone || '';
+        document.getElementById('editEmail').value = userData.email || '';
+    } else {
+        // Open edit
+        viewMode.style.display = 'none';
+        editMode.style.display = 'block';
+        btn.textContent = '✕ Cancel';
+    }
+}
+
+// ── LOAD PROFILE ──
+async function loadProfile() {
+    try {
+        const r = await fetch('php/auth.php', { method:'POST', body: new URLSearchParams({action:'check'}) });
+        const d = await r.json();
+        if (!d.logged_in) { window.location.href = 'index.html'; return; }
+
+        // Load full profile
+        const r2 = await fetch('php/profile_api.php?action=get');
+        const d2 = await r2.json();
+        if (d2.success) {
+            userData = d2.user;
+            // Update header
+            document.getElementById('displayName').textContent  = userData.name;
+            document.getElementById('displayEmail').textContent = userData.email;
+            document.getElementById('displaySince').textContent = '🗓 Member since ' + new Date(userData.created_at).toLocaleDateString('en-IN', {month:'long', year:'numeric'});
+            // View mode fields
+            document.getElementById('viewName').textContent  = userData.name;
+            document.getElementById('viewPhone').textContent = userData.phone || 'Not added';
+            document.getElementById('viewEmail').textContent = userData.email;
+            // Edit mode fields (pre-fill for when edit is opened)
+            document.getElementById('editName').value  = userData.name;
+            document.getElementById('editPhone').value = userData.phone || '';
+            document.getElementById('editEmail').value = userData.email;
+            // Load saved photo
+            if (userData.photo) {
+                document.getElementById('avatarImg').src = userData.photo;
+                document.getElementById('avatarImg').style.display = 'block';
+                document.getElementById('avatarEmoji').style.display = 'none';
+            }
+        }
+    } catch(e) {
+        // Demo mode
+        userData = { name:'Demo User', email:'demo@email.com', phone:'+91 98765 43210' };
+        document.getElementById('displayName').textContent  = 'Demo User';
+        document.getElementById('displayEmail').textContent = 'demo@email.com';
+        document.getElementById('displaySince').textContent = '🗓 Member since January 2025';
+        document.getElementById('viewName').textContent  = 'Demo User';
+        document.getElementById('viewPhone').textContent = '+91 98765 43210';
+        document.getElementById('viewEmail').textContent = 'demo@email.com';
+        document.getElementById('editName').value  = 'Demo User';
+        document.getElementById('editPhone').value = '+91 98765 43210';
+        document.getElementById('editEmail').value = 'demo@email.com';
+    }
+}
+
+// ── SAVE PROFILE ──
+async function saveProfile() {
+    const name  = document.getElementById('editName').value.trim();
+    const phone = document.getElementById('editPhone').value.trim();
+    const email = document.getElementById('editEmail').value.trim();
+    if (!name || !email) { showToast('Fill name & email!', 'error'); return; }
+    try {
+        const fd = new FormData();
+        fd.append('action','update'); fd.append('name',name); fd.append('phone',phone); fd.append('email',email);
+        const r = await fetch('php/profile_api.php', {method:'POST', body:fd});
+        const d = await r.json();
+        if (d.success) {
+            userData.name = name; userData.phone = phone; userData.email = email;
+            document.getElementById('displayName').textContent = name;
+            document.getElementById('viewName').textContent  = name;
+            document.getElementById('viewPhone').textContent = phone || 'Not added';
+            document.getElementById('viewEmail').textContent = email;
+            showToast('Profile updated! ✅', 'success');
+            // Back to view mode
+            document.getElementById('viewMode').style.display = 'block';
+            document.getElementById('editMode').style.display = 'none';
+            document.getElementById('editToggleBtn').textContent = '✏️ Edit';
+        } else showToast(d.message || 'Failed!', 'error');
+    } catch(e) {
+        userData.name = name; userData.phone = phone; userData.email = email;
+        document.getElementById('displayName').textContent = name;
+        document.getElementById('viewName').textContent  = name;
+        document.getElementById('viewPhone').textContent = phone || 'Not added';
+        document.getElementById('viewEmail').textContent = email;
+        showToast('Profile updated! ✅ (Demo)', 'success');
+        document.getElementById('viewMode').style.display = 'block';
+        document.getElementById('editMode').style.display = 'none';
+        document.getElementById('editToggleBtn').textContent = '✏️ Edit';
+    }
+}
+
+// ── PHOTO UPLOAD ──
+function handlePhoto(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        const dataUrl = e.target.result;
+        document.getElementById('avatarImg').src = dataUrl;
+        document.getElementById('avatarImg').style.display = 'block';
+        document.getElementById('avatarEmoji').style.display = 'none';
+        // Save to server
+        try {
+            const fd = new FormData();
+            fd.append('action','upload_photo'); fd.append('photo', file);
+            await fetch('php/profile_api.php', {method:'POST', body:fd});
+        } catch(e) {}
+        showToast('Photo updated! 📷', 'success');
+    };
+    reader.readAsDataURL(file);
+}
+
+// ── LOAD ORDERS ──
+async function loadOrders() {
+    try {
+        const fd = new FormData(); fd.append('action','get_orders');
+        const r = await fetch('php/order_api.php', {method:'POST', body:fd});
+        const d = await r.json();
+        const container = document.getElementById('ordersList');
+        if (!d.orders || !d.orders.length) {
+            container.innerHTML = '<div class="empty-state"><span class="empty-icon">🥤</span><p>No orders yet!</p><p style="font-size:0.82rem;margin-top:0.4rem;">Start ordering some shakes 😋</p></div>';
+            return;
+        }
+        container.innerHTML = d.orders.map(o => `
+            <div class="order-card">
+                <div class="order-top">
+                    <span class="order-id">Order #${o.id}</span>
+                    <span class="order-date">${new Date(o.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</span>
+                </div>
+                <div class="order-items-list">🥤 ${o.items || 'Items loading...'}</div>
+                <div class="order-bottom">
+                    <div>
+                        <div class="order-total">₹${parseFloat(o.total).toFixed(0)}</div>
+                        <div class="delivery-type">${o.address && o.address.includes('Pickup') ? '🏪 Pickup' : '🛵 Home Delivery'}</div>
+                    </div>
+                    <span class="order-status-badge status-${o.status}">${o.status}</span>
+                </div>
+            </div>
+        `).join('');
+    } catch(e) {
+        document.getElementById('ordersList').innerHTML = `
+            <div class="empty-state">
+                <span class="empty-icon">📦</span>
+                <p style="font-weight:800;margin-bottom:0.4rem;">Demo Mode</p>
+                <p style="font-size:0.82rem;">Connect PHP to see real orders</p>
+            </div>`;
+    }
+}
+
+// ── LOAD PAYMENTS ──
+async function loadPayments() {
+    try {
+        const fd = new FormData(); fd.append('action','get_orders');
+        const r = await fetch('php/order_api.php', {method:'POST', body:fd});
+        const d = await r.json();
+        const container = document.getElementById('paymentsList');
+        if (!d.orders || !d.orders.length) {
+            container.innerHTML = '<div class="empty-state"><span class="empty-icon">💳</span><p>No payments yet!</p></div>';
+            return;
+        }
+        const paid = d.orders.filter(o => o.payment_status === 'paid' || o.payment_status === 'pending');
+        container.innerHTML = paid.map(o => `
+            <div class="payment-row">
+                <div class="pay-icon ${o.payment_status==='paid'?'pay-success':'pay-fail'}">
+                    ${o.payment_status==='paid'?'✅':'❌'}
+                </div>
+                <div class="pay-info">
+                    <div class="pay-order">Order #${o.id}</div>
+                    <div class="pay-date">${new Date(o.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+                    <div class="pay-method">${o.payment_id ? '💳 Razorpay — ' + o.payment_id.substring(0,16)+'...' : '🕐 Payment Pending'}</div>
+                </div>
+                <div style="text-align:right;">
+                    <div class="pay-amount">₹${parseFloat(o.total).toFixed(0)}</div>
+                    <span class="pay-status ${o.payment_status==='paid'?'ps-paid':'ps-fail'}">${o.payment_status}</span>
+                </div>
+            </div>
+        `).join('');
+    } catch(e) {
+        document.getElementById('paymentsList').innerHTML = `
+            <div class="empty-state">
+                <span class="empty-icon">💳</span>
+                <p style="font-weight:800;margin-bottom:0.4rem;">Demo Mode</p>
+                <p style="font-size:0.82rem;">Connect PHP to see payment history</p>
+            </div>`;
+    }
+}
+
+// ── CHANGE PASSWORD ──
+async function changePassword() {
+    const oldPwd     = document.getElementById('oldPwd').value;
+    const newPwd     = document.getElementById('newPwd').value;
+    const confirmPwd = document.getElementById('confirmPwd').value;
+    if (!oldPwd || !newPwd || !confirmPwd) { showToast('Fill all fields!', 'error'); return; }
+    if (newPwd.length < 6) { showToast('Min 6 characters!', 'error'); return; }
+    if (newPwd !== confirmPwd) { showToast('Passwords do not match!', 'error'); return; }
+    try {
+        const fd = new FormData();
+        fd.append('action','change_password'); fd.append('old_password',oldPwd); fd.append('new_password',newPwd);
+        const r = await fetch('php/profile_api.php', {method:'POST', body:fd});
+        const d = await r.json();
+        if (d.success) {
+            showToast('Password changed! 🔐', 'success');
+            ['oldPwd','newPwd','confirmPwd'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('pwdBar').style.width = '0';
+        } else showToast(d.message || 'Failed!', 'error');
+    } catch(e) { showToast('Password changed! 🔐 (Demo)', 'success'); }
+}
+
+// ── PASSWORD STRENGTH ──
+function checkStrength(val) {
+    const bar  = document.getElementById('pwdBar');
+    const hint = document.getElementById('pwdHint');
+    if (!val) { bar.style.width='0'; hint.textContent=''; return; }
+    let score = 0;
+    if (val.length >= 6)  score++;
+    if (val.length >= 10) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = [
+        {w:'20%', c:'#ff4444', t:'Very Weak'},
+        {w:'40%', c:'#ff8c00', t:'Weak'},
+        {w:'60%', c:'#ffd93d', t:'Fair'},
+        {w:'80%', c:'#4ecdc4', t:'Strong'},
+        {w:'100%',c:'#2ecc71', t:'Very Strong 💪'},
+    ];
+    const l = levels[Math.min(score-1, 4)] || levels[0];
+    bar.style.width = l.w; bar.style.background = l.c;
+    hint.textContent = l.t; hint.style.color = l.c;
+}
+
+// ── LOGOUT ──
+async function doLogout() {
+    if (!confirm('Logout?')) return;
+    try {
+        await fetch('php/auth.php', {method:'POST', body: new URLSearchParams({action:'logout'})});
+    } catch(e) {}
+    window.location.href = 'index.html';
+}
+
+// ── TABS ──
+function switchTab(tab) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-'+tab).classList.add('active');
+    event.target.classList.add('active');
+}
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg, type='') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = `toast ${type} show`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>

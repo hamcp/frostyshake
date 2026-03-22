@@ -1,0 +1,19 @@
+FROSTY_RECOVER_2025
+admin pass recover key
+
+
+
+
+
+PROJECT: Frosty Sips Milkshake
+WAMP: C:/wamp64/www/milkshake/
+DB: milkshake_db
+Admin: admin / admin123
+Recovery: FROSTY_RECOVER_2025
+WhatsApp: 7845201143
+
+PENDING:
+- Gmail SMTP setup (forgot password)
+- Razorpay live keys (client வந்தா)
+- Product images (ideogram.ai)
+- 3 products missing (DB check)
